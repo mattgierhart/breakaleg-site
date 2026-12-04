@@ -186,3 +186,30 @@ test('CloudflareStore: REST calls carry the bearer token and nothing else secret
   await assert.rejects(bad.get('k'), /HTTP 500/);
   await assert.rejects(bad.put('k', 'v'), /HTTP 500/);
 });
+
+test('mint --code uses the given code and refuses a bad or used one', async () => {
+  const { mint, MemoryStore, UsageError } = await import('../tools/castpack.mjs');
+  const store = new MemoryStore();
+  const script = JSON.stringify({ format: 'breakaleg-script', formatVersion: 1 });
+  const r = await mint(store, { name: 'Fixed', scriptText: script, code: '7q4m-xn98' });
+  assert.equal(r.code, '7Q4MXN98');
+  assert.equal(await store.get('code:7Q4MXN98'), r.show.id);
+  await assert.rejects(mint(store, { name: 'Again', scriptText: script, code: '7Q4MXN98' }), UsageError);
+  await assert.rejects(mint(store, { name: 'Bad', scriptText: script, code: '7Q4MXN92' }), UsageError);
+});
+
+test('mint --bulk-out writes a wrangler bulk file and stores nothing else', async () => {
+  const { run } = await import('../tools/castpack.mjs');
+  const { mkdtemp, writeFile, readFile } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = await mkdtemp(join(tmpdir(), 'bulk-'));
+  const scriptFile = join(dir, 's.breakaleg');
+  await writeFile(scriptFile, JSON.stringify({ format: 'breakaleg-script', formatVersion: 1, title: 'B' }));
+  const lines = [];
+  const r = await run(['mint', '--name', 'Bulk', '--partner', 'KidStage', '--script', scriptFile, '--code', 'KDST-AGEJ', '--bulk-out', join(dir, 'kv.json')], { out: (l) => lines.push(l), env: {} });
+  const rows = JSON.parse(await readFile(join(dir, 'kv.json'), 'utf8'));
+  assert.deepEqual(rows.map((x) => x.key).sort(), [`code:KDSTAGEJ`, `count:${r.show.id}`, `script:${r.show.id}`, `show:${r.show.id}`].sort());
+  assert.ok(rows.every((x) => typeof x.value === 'string'));
+  assert.match(lines.join('\n'), /Wrote 4 keys/);
+});

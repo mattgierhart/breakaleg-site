@@ -2,6 +2,9 @@
 // Internal tool: mint, update, end, revoke and inspect shows (CONTRACT.md section 6). Node 22, no dependencies.
 //
 //   node tools/castpack.mjs mint --name "The Lighthouse Cat" --partner "KidStage" --script show.breakaleg [--ends 2027-03-31]
+//   node tools/castpack.mjs mint ... --code 7Q4M-XN98          use this code (it must be valid and unused)
+//   node tools/castpack.mjs mint ... --bulk-out show-kv.json   write the keys to a file instead of storing them;
+//        load it later with: npx wrangler kv bulk put show-kv.json --namespace-id <SHOWS id> --remote
 //   node tools/castpack.mjs update --code 7Q4M-XN98 --script show-v2.breakaleg
 //   node tools/castpack.mjs end    --code 7Q4M-XN98
 //   node tools/castpack.mjs revoke --code 7Q4M-XN98
@@ -29,6 +32,16 @@ export class MemoryStore {
   constructor() { this.map = new Map(); }
   async get(key) { return this.map.has(key) ? this.map.get(key) : null; }
   async put(key, value) { this.map.set(key, String(value)); }
+}
+
+/** Collects the keys and writes them as a `wrangler kv bulk put` file. Holds a script: keep the file out of the repo. */
+export class BulkFileStore extends MemoryStore {
+  constructor({ file }) { super(); this.file = file; }
+  async flush() {
+    const rows = [...this.map].map(([key, value]) => ({ key, value }));
+    await writeFile(this.file, JSON.stringify(rows));
+    return rows.length;
+  }
 }
 
 export class CloudflareStore {
@@ -134,12 +147,17 @@ export function statusOf(show, now = new Date()) {
   return 'live';
 }
 
-export async function mint(store, { name, partner = '', scriptText, ends }, { now = new Date(), makeCode = generateCode } = {}) {
+export async function mint(store, { name, partner = '', scriptText, ends, code: wanted }, { now = new Date(), makeCode = generateCode } = {}) {
   if (!name || !name.trim()) throw new UsageError('mint needs --name.');
   const script = parseScript(scriptText);
   const endsAt = ends ? endOfDay(ends) : null;
   let code;
-  for (let i = 0; i < 20; i++) {
+  if (wanted !== undefined) {
+    code = normaliseCode(wanted);
+    if (!code) throw new UsageError('--code is not a valid show code.');
+    if (await store.get(`code:${code}`)) throw new UsageError(`The code ${displayCode(code)} is already in use.`);
+  }
+  for (let i = 0; i < 20 && !code; i++) {
     const candidate = makeCode();
     if (!(await store.get(`code:${candidate}`))) { code = candidate; break; }
   }
@@ -205,6 +223,7 @@ export function parseArgs(argv) {
 }
 
 export function makeStore(flags, env = process.env, deps = {}) {
+  if (flags['bulk-out']) return new BulkFileStore({ file: flags['bulk-out'] });
   if (flags.local) return new WranglerLocalStore({ dir: flags.local, ...deps });
   return new CloudflareStore({
     token: env.CLOUDFLARE_API_TOKEN, accountId: env.CLOUDFLARE_ACCOUNT_ID, namespaceId: env.SHOWS_KV_NAMESPACE_ID, ...deps,
@@ -236,8 +255,9 @@ export async function run(argv, { store, out = console.log, now, makeCode, env =
   let result;
   if (command === 'mint') {
     if (!flags.script) throw new UsageError('mint needs --script <file.breakaleg>.');
-    result = await mint(s, { name: flags.name, partner: flags.partner, scriptText: await readFile(flags.script, 'utf8'), ends: flags.ends }, clean);
+    result = await mint(s, { name: flags.name, partner: flags.partner, scriptText: await readFile(flags.script, 'utf8'), ends: flags.ends, code: flags.code }, clean);
     out(`Minted.\n${describe(result)}`);
+    if (s instanceof BulkFileStore) out(`Wrote ${await s.flush()} keys to ${flags['bulk-out']}. Nothing is stored until that file is loaded.`);
   } else if (command === 'update') {
     if (!flags.script) throw new UsageError('update needs --script <file>.');
     result = await update(s, { code: flags.code, scriptText: await readFile(flags.script, 'utf8') }, clean);
