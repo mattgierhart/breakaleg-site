@@ -53,14 +53,13 @@ Storage is one KV namespace bound as `SHOWS` (keys `code:`, `show:`, `script:`, 
 
 ### One-time Cloudflare setup (a human, in the dashboard)
 
-1. Workers & Pages > KV > Create a namespace, for example `breakaleg-shows`. Create a second one for previews if you want previews isolated (`breakaleg-shows-preview`).
-2. Workers & Pages > `breakaleg-site` > Settings > Bindings > Add > KV namespace. Variable name `SHOWS`. Pick the namespace for Production and the preview one (or the same one) for Preview. Redeploy.
+1. Done 2026-12-04: KV namespace `breakaleg-shows` (id in `wrangler.toml`).
+2. Done 2026-12-04: bound as `SHOWS` through `wrangler.toml` for production and preview.
 3. Optional rate limit: Security > WAF > Rate limiting rules. Expression `(http.request.uri.path wildcard "/api/show/*")`, for example 30 requests per 10 seconds per IP, action Block. Cloudflare does the counting; our code stores no IP addresses and never returns 429 itself.
 4. Stripe: create a Payment Link for the Cast Pack ($19.00 USD, one show). Set "After payment" to "Don't show confirmation page, redirect customers to your website": `https://break-a-leg.app/cast-pack/thanks/`. Paste the link into `CHECKOUT_URL` in `cast-pack/index.html`.
 5. Create an API token with Account > Workers KV Storage > Edit, and note the account id and namespace id. Keep them in your shell only: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `SHOWS_KV_NAMESPACE_ID`.
 
-There is deliberately no `wrangler.toml`: one that sets `pages_build_output_dir` would make the file, not the dashboard, the source of
-truth for bindings, and a placeholder id would break deploys. `wrangler.example.toml` shows the shape for a later move to config-as-code.
+`wrangler.toml` is the source of truth for the Pages project: it binds the KV namespace `breakaleg-shows` as `SHOWS`. Change bindings there, not in the dashboard.
 
 ### Running shows
 

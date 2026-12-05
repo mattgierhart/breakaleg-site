@@ -6,7 +6,7 @@ export const BLOCKED_PREFIXES = [
   '/tools', '/tests', '/scripts', '/functions', '/.github', '/node_modules', '/.wrangler',
 ];
 export const BLOCKED_FILES = [
-  '/package.json', '/package-lock.json', '/wrangler.toml', '/wrangler.example.toml', '/.gitignore',
+  '/package.json', '/package-lock.json', '/wrangler.toml', '/wrangler.jsonc', '/.gitignore',
 ];
 
 export function isBlockedPath(pathname) {
