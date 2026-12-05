@@ -75,30 +75,64 @@ export function renderShowPage(code) {
     <p class="eyebrow">Show code</p>
     <h1>Check the link with your director</h1>
     <p class="show-lede">That link did not look right. It may have been cut short when it was copied.</p>
-    <p class="show-lede">Ask your director to send it again. A show code is 8 letters and numbers.</p>
+    <p class="show-lede">Have the code from your director's note? Open Break a Leg on the iPad, tap +, then Have a show code? and type it. A show code is 8 letters and numbers.</p>
     <div class="cta-row show-cta">${STORE_BUTTON}</div>
+    <p class="show-help"><a href="/cast-pack/help/#families">Trouble? Help for families</a></p>
   </div>
 </section>`,
     });
   }
   const shown = displayCode(code);
+  const link = `https://break-a-leg.app/show/${code}`;
   return layout({
     title: 'Your show code · Break a Leg',
     description: 'Open your show in Break a Leg on your iPad.',
-    extraHead: `<meta name="apple-itunes-app" content="app-id=6834977811, app-argument=https://break-a-leg.app/show/${code}">\n`,
+    extraHead: `<meta name="apple-itunes-app" content="app-id=6834977811, app-argument=${link}">\n`,
     body: `<section class="show-hero">
-  <div class="wrap show-wrap">
-    <p class="eyebrow">Your show code</p>
-    <p class="show-code" aria-label="Show code ${shown.split('').join(' ')}">${shown}</p>
-    <h1>Open on your iPad</h1>
-    <p class="show-lede">Your director shared a show with you. It opens in the Break a Leg app on an iPad.</p>
-    <ol class="show-steps">
-      <li><span class="num">1</span><div><b>Get the app</b><span>Find Break a Leg on the App Store. A show code does not use up any of your scripts.</span></div></li>
-      <li><span class="num">2</span><div><b>Tap the link again</b><span>Or open the app, tap <em>Have a show code?</em> and type the code above.</span></div></li>
-    </ol>
-    <div class="cta-row show-cta">${STORE_BUTTON}</div>
-  </div>
-</section>`,
+      <div class="wrap show-wrap">
+        <p class="eyebrow">Your show code</p>
+        <p class="show-code" aria-label="Show code ${shown.split('').join(' ')}">${shown}</p>
+        <div class="show-tools">
+          <button type="button" class="btn show-btn" id="copy-code" data-code="${shown}" hidden>Copy code</button>
+          <button type="button" class="btn show-btn" id="share-link" data-link="${link}" hidden>Send to the iPad</button>
+        </div>
+        <div class="show-phone" id="not-ipad" hidden>
+          <b>Break a Leg runs on iPad.</b>
+          <span>Got this on your phone or computer? Send this page to your child's iPad (AirDrop, Messages or email), or type the code there.</span>
+        </div>
+        <h1>Open on your iPad</h1>
+        <p class="show-lede">Your director shared a show with you. It opens in the Break a Leg app on an iPad.</p>
+        <ol class="show-steps">
+          <li><span class="num">1</span><div><b>Get the app</b><span>Find Break a Leg on the App Store on the iPad. It needs iPadOS 26 or newer. Already have it? Update it first: show codes need version 1.6 or newer. A show code does not use up any of your scripts.</span></div></li>
+          <li><span class="num">2</span><div><b>Tap the link again</b><span>On the iPad. If the app still doesn't open, open Break a Leg, tap <em>+</em>, then <em>Have a show code?</em> and type the code above.</span></div></li>
+        </ol>
+        <div class="cta-row show-cta">${STORE_BUTTON}</div>
+        <p class="show-help"><a href="/cast-pack/help/#families">Trouble? Help for families</a></p>
+      </div>
+    </section>
+    <script>
+      /* Runs only in this browser: nothing is sent or stored. Shows the phone note when this is not an iPad,
+         and the Copy and Send buttons where the browser supports them. */
+      (function () {
+        var ua = navigator.userAgent;
+        var iPad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+        if (!iPad) document.getElementById('not-ipad').hidden = false;
+        var copy = document.getElementById('copy-code');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          copy.hidden = false;
+          copy.addEventListener('click', function () {
+            navigator.clipboard.writeText(copy.getAttribute('data-code')).then(function () { copy.textContent = 'Copied'; });
+          });
+        }
+        var share = document.getElementById('share-link');
+        if (!iPad && navigator.share) {
+          share.hidden = false;
+          share.addEventListener('click', function () {
+            navigator.share({ title: 'Our show in Break a Leg', url: share.getAttribute('data-link') }).catch(function () {});
+          });
+        }
+      })();
+    </script>`,
   });
 }
 
