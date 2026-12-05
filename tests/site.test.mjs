@@ -34,7 +34,7 @@ test('link page: valid code shows in display form with both steps and the App St
   assert.match(html, /Open on your iPad/);
   assert.match(html, /Get the app/);
   assert.match(html, /Tap the link again/);
-  assert.match(html, /Have a show code\?/);
+  assert.match(html, /Have a Show Code\?/);
   assert.match(html, /href="https:\/\/apps\.apple\.com\/app\/id6834977811"/);
   assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
   // One inline script (phone note, Copy, Send): no external scripts and nothing that sends data.

@@ -75,7 +75,7 @@ export function renderShowPage(code) {
     <p class="eyebrow">Show code</p>
     <h1>Check the link with your director</h1>
     <p class="show-lede">That link did not look right. It may have been cut short when it was copied.</p>
-    <p class="show-lede">Have the code from your director's note? Open Break a Leg on the iPad, tap +, then Have a show code? and type it. A show code is 8 letters and numbers.</p>
+    <p class="show-lede">Have the code from your director's note? Open Break a Leg on the iPad, tap +, then Have a Show Code? and type it. A show code is 8 letters and numbers.</p>
     <div class="cta-row show-cta">${STORE_BUTTON}</div>
     <p class="show-help"><a href="/cast-pack/help/#families">Trouble? Help for families</a></p>
   </div>
@@ -104,7 +104,7 @@ export function renderShowPage(code) {
         <p class="show-lede">Your director shared a show with you. It opens in the Break a Leg app on an iPad.</p>
         <ol class="show-steps">
           <li><span class="num">1</span><div><b>Get the app</b><span>Find Break a Leg on the App Store on the iPad. It needs iPadOS 26 or newer. Already have it? Update it first: show codes need version 1.6 or newer. A show code does not use up any of your scripts.</span></div></li>
-          <li><span class="num">2</span><div><b>Tap the link again</b><span>On the iPad. If the app still doesn't open, open Break a Leg, tap <em>+</em>, then <em>Have a show code?</em> and type the code above.</span></div></li>
+          <li><span class="num">2</span><div><b>Tap the link again</b><span>On the iPad. If the app still doesn't open, open Break a Leg, tap <em>+</em>, then <em>Have a Show Code?</em> and type the code above.</span></div></li>
         </ol>
         <div class="cta-row show-cta">${STORE_BUTTON}</div>
         <p class="show-help"><a href="/cast-pack/help/#families">Trouble? Help for families</a></p>
