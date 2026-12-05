@@ -37,8 +37,15 @@ test('link page: valid code shows in display form with both steps and the App St
   assert.match(html, /Have a show code\?/);
   assert.match(html, /href="https:\/\/apps\.apple\.com\/app\/id6834977811"/);
   assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
-  assert.ok(!/<script/i.test(html), 'no scripts, so no tracking');
+  // One inline script (phone note, Copy, Send): no external scripts and nothing that sends data.
+  assert.ok(!/<script[^>]+src=/i.test(html), 'no external scripts');
+  assert.ok(!/fetch\(|XMLHttpRequest|sendBeacon|localStorage|document\.cookie/.test(html), 'no tracking');
   assert.ok(!/src="https?:/i.test(html));
+  assert.match(html, /Break a Leg runs on iPad/);
+  assert.match(html, /Copy code/);
+  assert.match(html, /version 1\.6 or newer/);
+  assert.match(html, /If the app still doesn't open/);
+  assert.match(html, /href="\/cast-pack\/help\/#families"/);
 });
 
 test('link page: malformed code shows the gentle state and no code', () => {
@@ -95,7 +102,7 @@ test('Cast Pack order page: price, rights line, one primary button, email fallba
   assert.match(html, /\$19<\/b> a show/);
   assert.match(html, /Any cast size/);
   assert.match(html, /Cast Packs are for scripts you have the right to share with your cast as digital copies\./);
-  assert.match(html, /href="mailto:developer@gearheartai\.org\?subject=Cast%20Pack%20for%20our%20show"/);
+  assert.match(html, /href="mailto:developer@gearheartai\.org\?subject=Cast%20Pack%20for%20our%20show&amp;body=/);
   assert.match(html, /var CHECKOUT_URL = "";/);
   assert.equal((html.match(/class="btn btn-primary"/g) || []).length, 1);
   assert.ok(!/<script[^>]+src=/i.test(html), 'no external or third-party scripts');
@@ -122,4 +129,19 @@ test('directors section points at /cast-pack/, and the old "no server" claim is 
     assert.match(html, /Stripe/);
     assert.match(html, /IP addresses/);
   }
+});
+
+test('show code help page: both sections, the questions families bring to a director, linked from the pages that need it', async () => {
+  const html = await read('cast-pack/help/index.html');
+  assert.match(html, /id="families"/);
+  assert.match(html, /id="directors"/);
+  for (const t of ['opened a web page', "isn't for my phone", 'Have a Show Code', 'iPadOS 26', 'version 1.6', 'tap the link again', 'Change Role', "I'm not in this scene"]) {
+    assert.match(html, new RegExp(t, 'i'), t);
+  }
+  assert.ok(!/<script/i.test(html));
+  for (const page of ['cast-pack/index.html', 'cast-pack/thanks/index.html', 'support/index.html', 'index.html']) {
+    assert.match(await read(page), /cast-pack\/help\/|href="help\/"|href="\.\.\/help\/"/, page);
+  }
+  const cast = await read('cast-pack/index.html');
+  assert.ok(!/brings it to everyone/.test(cast), 'no promise that changes arrive by themselves');
 });
