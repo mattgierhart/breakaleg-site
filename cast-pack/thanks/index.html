@@ -35,9 +35,11 @@
 
   <section class="cp-body">
     <div class="wrap">
+      <p class="order-ref" id="order-ref" hidden>Your order number: <b id="order-num"></b>. Paid orders also get a receipt from Stripe by email. Orders with a director code get no receipt, so keep this number.</p>
+      <p class="order-ref" id="no-order" hidden>Haven't ordered yet? <a href="../">Order your Cast Pack</a> first, then come back to these steps.</p>
       <ol class="next-steps">
-        <li><span class="num">1</span><div><b>Email us your script</b><span>Send the script to <a href="mailto:developer@gearheartai.org?subject=Script%20for%20our%20Cast%20Pack&amp;body=Show%20name%3A%0AGroup%20name%3A%0AOff-book%20date%3A%0AClosing%20date%3A%0AParts%20shared%20by%20two%20actors%20(and%20which%20scenes)%3A%0A">developer@gearheartai.org</a>. A PDF, photos or a .breakaleg file all work. Put in the show name, your group name, the off-book and closing dates, and any parts two actors share in different scenes.</span></div></li>
-        <li><span class="num">2</span><div><b>We set it up</b><span>Usually within one working day. We email you a family note to forward, a printable handout with a QR code, and the list of parts as the app shows them.</span></div></li>
+        <li><span class="num">1</span><div><b>Email us your script</b><span>Send the script to <a id="script-mail" href="mailto:developer@gearheartai.org?subject=Script%20for%20our%20Cast%20Pack&amp;body=Closing%20date%3A%0AParts%20shared%20by%20two%20actors%20(and%20which%20scenes)%3A%0A">developer@gearheartai.org</a>. A PDF, photos or a .breakaleg file all work. We already have your show name, group name and off-book date from checkout. Just add your closing date and any parts two actors share in different scenes.</span></div></li>
+        <li><span class="num">2</span><div><b>We set it up</b><span>Usually within one working day of getting your script. We email you a family note to forward, a printable handout with a QR code, and the list of parts as the app shows them.</span></div></li>
         <li><span class="num">3</span><div><b>You check it on your iPad</b><span>See exactly what your cast will see before any family does. Check the part names match your cast list.</span></div></li>
         <li><span class="num">4</span><div><b>You forward one link</b><span>Send it to the cast. Families tap it and the script is on their shelf. Questions from families? The <a href="../help/">help page</a> has the answers.</span></div></li>
       </ol>
@@ -53,5 +55,20 @@
     <nav aria-label="Footer"><a href="../../">Home</a><a href="../../support/">Support</a><a href="../../privacy/">Privacy Policy</a></nav>
   </div>
 </footer>
+<script>
+/* Stripe sends directors here with ?order={CHECKOUT_SESSION_ID} (BR-035). Show a short order number, put the full
+   order id in the script email so we can match it in Stripe, then drop it from the address bar. */
+(function () {
+  var m = /[?&]order=(cs_(?:live|test)_[A-Za-z0-9]+)/.exec(location.search);
+  if (!m) { document.getElementById('no-order').hidden = false; return; }
+  var id = m[1], short = id.slice(-8).toUpperCase();
+  document.getElementById('order-num').textContent = short;
+  document.getElementById('order-ref').hidden = false;
+  document.getElementById('script-mail').setAttribute('href', 'mailto:developer@gearheartai.org?subject=' +
+    encodeURIComponent('Script for our Cast Pack, order ' + short) + '&body=' +
+    encodeURIComponent('Order: ' + id + '\nClosing date:\nParts shared by two actors (and which scenes):\n'));
+  if (history.replaceState) history.replaceState(null, '', location.pathname);
+})();
+</script>
 </body>
 </html>

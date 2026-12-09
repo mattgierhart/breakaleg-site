@@ -121,6 +121,21 @@ test('Cast Pack thanks page: noindex and the four next steps', async () => {
   }
 });
 
+test('Cast Pack thanks page: shows the Stripe order number, does not re-ask checkout fields, handles no order', async () => {
+  const html = await read('cast-pack/thanks/index.html');
+  assert.match(html, /order=\(cs_\(\?:live\|test\)_/, 'reads ?order={CHECKOUT_SESSION_ID}');
+  assert.match(html, /id="order-ref"/);
+  assert.match(html, /id="no-order"/);
+  assert.match(html, /history\.replaceState/, 'order id leaves the address bar');
+  assert.match(html, /already have your show name/i);
+  assert.ok(!/Show%20name%3A/.test(html), 'the script email does not ask for the show name again');
+  const cast = await read('cast-pack/index.html');
+  assert.match(cast, /director code/i);
+  assert.match(cast, /purchase order/i);
+  const privacy = await read('privacy/index.html');
+  assert.match(privacy, /off-book date/);
+});
+
 test('directors section points at /cast-pack/, and the old "no server" claim is gone', async () => {
   const index = await read('index.html');
   const privacy = await read('privacy/index.html');
