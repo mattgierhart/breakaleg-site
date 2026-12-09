@@ -127,6 +127,7 @@ test('Cast Pack thanks page: shows the Stripe order number, does not re-ask chec
   assert.match(html, /id="order-ref"/);
   assert.match(html, /id="no-order"/);
   assert.match(html, /history\.replaceState/, 'order id leaves the address bar');
+  assert.match(html, /sessionStorage/, 'a refresh keeps the order number');
   assert.match(html, /already have your show name/i);
   assert.ok(!/Show%20name%3A/.test(html), 'the script email does not ask for the show name again');
   const cast = await read('cast-pack/index.html');

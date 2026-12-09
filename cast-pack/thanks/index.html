@@ -59,9 +59,14 @@
 /* Stripe sends directors here with ?order={CHECKOUT_SESSION_ID} (BR-035). Show a short order number, put the full
    order id in the script email so we can match it in Stripe, then drop it from the address bar. */
 (function () {
+  var re = /^cs_(?:live|test)_[A-Za-z0-9]+$/, KEY = 'castPackOrder', id = null;
   var m = /[?&]order=(cs_(?:live|test)_[A-Za-z0-9]+)/.exec(location.search);
-  if (!m) { document.getElementById('no-order').hidden = false; return; }
-  var id = m[1], short = id.slice(-8).toUpperCase();
+  try {
+    if (m) sessionStorage.setItem(KEY, m[1]);
+    id = m ? m[1] : sessionStorage.getItem(KEY); /* a refresh keeps the order number */
+  } catch (e) { id = m ? m[1] : null; }
+  if (!id || !re.test(id)) { document.getElementById('no-order').hidden = false; return; }
+  var short = id.slice(-8).toUpperCase();
   document.getElementById('order-num').textContent = short;
   document.getElementById('order-ref').hidden = false;
   document.getElementById('script-mail').setAttribute('href', 'mailto:developer@gearheartai.org?subject=' +
