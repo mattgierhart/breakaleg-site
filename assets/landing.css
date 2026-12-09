@@ -200,3 +200,6 @@
 .show-phone span{display:block;color:rgba(255,246,230,.85);font-size:16px;line-height:1.4}
 .show-help{margin:20px 0 0}
 .show-help a{color:var(--gold)}
+/* Director call-to-action in the hero (Matt's 2026-12-09 feedback: Cast Pack sat too low on the page) */
+.hero-directors{margin:-16px auto 28px;font-size:.95rem;color:var(--cream)}
+.hero-directors a{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
