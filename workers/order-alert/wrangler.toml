@@ -1,0 +1,13 @@
+# Cast Pack order alert (BR-035). A separate Worker from the Pages site because Pages Functions have no send_email binding.
+# Deploy from this folder: npx wrangler deploy   Secret (once): npx wrangler secret put STRIPE_WEBHOOK_SECRET
+# Needs Email Routing on break-a-leg.app with developer@gearheartai.org verified as a destination address.
+
+name = "breakaleg-order-alert"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Can only ever send to this one verified address.
+[[send_email]]
+name = "EMAIL"
+destination_address = "developer@gearheartai.org"
