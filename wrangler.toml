@@ -23,3 +23,8 @@ service = "breakaleg-order-alert"
 # break-a-leg-web, redirect https://break-a-leg.app/auth/google/callback.
 [vars]
 GOOGLE_CLIENT_ID = "695074704414-ntj3akkkis5k2bohfpsuhsnqggfl5u2p.apps.googleusercontent.com"
+# Sign in with Apple (BR-037). Public IDs; APPLE_PRIVATE_KEY (the .p8 text) is a Pages secret. Services ID
+# app.break-a-leg.signin (domain break-a-leg.app, return https://break-a-leg.app/auth/apple/callback), primary App ID
+# com.gearheart.breakaleg.web, team Gear Heart AI LLC. Apple shows only when APPLE_KEY_ID and the secret are also set.
+APPLE_CLIENT_ID = "app.break-a-leg.signin"
+APPLE_TEAM_ID = "GHUN5FZ4NP"
