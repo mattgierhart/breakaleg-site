@@ -101,10 +101,15 @@ test('405 for every other method, with Allow: GET', async () => {
   }
 });
 
-test('missing script for a known show is a 500, not a 404', async () => {
+test('v1.1: a show with no script yet is a 404 (not live yet)', async () => {
   const kv = seededKV();
   kv.map.delete('script:a1b2c3d4e5f60718');
-  await assertJsonError(await get('7Q4MXN98', kv), 500, 'unavailable');
+  await assertJsonError(await get('7Q4MXN98', kv), 404, 'not_found');
+});
+
+test('v1.1: a director show still being set up is a 404 even if an old script is stored', async () => {
+  const kv = seededKV({ show: { status: 'setting_up' } });
+  await assertJsonError(await get('7Q4MXN98', kv), 404, 'not_found');
 });
 
 test('KV read failure is a JSON 500 with no-store', async () => {

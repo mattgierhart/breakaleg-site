@@ -1,4 +1,4 @@
-// In-memory stand-in for a Workers KV namespace (get/put only), with switches to simulate failures.
+// In-memory stand-in for a Workers KV namespace (get/put/delete; binary values kept as is), with switches to simulate failures.
 export class FakeKV {
   constructor(initial = {}) {
     this.map = new Map(Object.entries(initial));
@@ -10,10 +10,14 @@ export class FakeKV {
     if (this.failGet) throw new Error('kv get failed');
     return this.map.has(key) ? this.map.get(key) : null;
   }
-  async put(key, value) {
+  async put(key, value, options) {
     if (this.failPut) throw new Error('kv put failed');
     this.puts.push(key);
-    this.map.set(key, String(value));
+    if (options) this.options = { ...(this.options || {}), [key]: options };
+    this.map.set(key, value instanceof ArrayBuffer || ArrayBuffer.isView(value) ? value : String(value));
+  }
+  async delete(key) {
+    this.map.delete(key);
   }
 }
 

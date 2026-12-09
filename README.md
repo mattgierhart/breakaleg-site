@@ -19,6 +19,8 @@ Plain static HTML, no build step, plus a few Cloudflare Pages Functions for show
 | `functions/show/[[path]].js` | `/show/<CODE>` | Link page families land on without the app. Never looks the code up; `noindex`. Cloudflare only. |
 | `functions/api/show/[code].js` | `/api/show/<CODE>` | Script service the app calls. Contract: `CONTRACT.md` in the project files (show-codes). Cloudflare only. |
 | `functions/.well-known/apple-app-site-association.js` | `/.well-known/apple-app-site-association` | Universal links for `/show/*`, `application/json`. Cloudflare only. |
+| `director/index.html` + `assets/director.{js,css}` | `/director/` | Director portal (BR-037): sign in, My shows, show page (code, link, downloads, end date), upload, invite. `noindex`. |
+| `functions/auth/[[path]].js`, `functions/api/director/[[path]].js` | `/auth/*`, `/api/director/*` | Director sign-in (Google, Apple, email link) and the portal's JSON API. Logic in `functions/_lib/director/`. Cloudflare only. |
 | `support/index.html` | `/support/` | App Store Connect Support URL (required) |
 | `privacy/index.html` | `/privacy/` | App Store Connect Privacy Policy URL (required) |
 | `404.html` | any missing path | Not-found page |
@@ -92,3 +94,30 @@ The Pages project has no build command and output directory `/`, so the whole re
 answer 404 for those paths (the Function only runs for those paths and for `/api`, `/show`, `/.well-known`). The cleaner fix is a
 real output directory (move the site files into `public/` and set it in the Pages project settings); that needs a dashboard
 change, so it is not done here. `README.md` is still served at `/README.md`, as before.
+
+## Director portal (BR-037, EPIC-15)
+
+Directors sign in at `/director/`, see their shows, upload a script and invite families. Storage stays in the `SHOWS`
+KV namespace (keys in CONTRACT.md section 8: `director:`, `session:`, `owner:`, `owner-id:`, `upload:`, `queue:` ...).
+Orders create the show: the order Worker (`workers/order-alert`) calls `createShow` on `checkout.session.completed`.
+"New show, $19" adds `client_reference_id=d_<director id>` to the Payment Link so the show lands in that account.
+
+Sign-in providers appear only when their secrets are set (Pages > Settings > Variables and Secrets, Production):
+
+| Provider | Secrets | Console setup |
+| --- | --- | --- |
+| Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Cloud > APIs & Services > Credentials > OAuth client (Web). Redirect URI `https://break-a-leg.app/auth/google/callback`. Consent screen: External, scopes openid, email, profile; publish it. |
+| Apple | `APPLE_CLIENT_ID` (Services ID), `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` (.p8 text) | Apple Developer > Identifiers > Services ID with Sign in with Apple, domain `break-a-leg.app`, return URL `https://break-a-leg.app/auth/apple/callback`; Keys > a Sign in with Apple key. |
+| Email link | `INTERNAL_KEY` (also on the Worker), `EMAIL_SIGNIN=on` | Needs Cloudflare Email Service (Workers Paid) and the `SIGNIN_EMAIL` binding on the Worker. Off by default. |
+
+`INTERNAL_KEY` (a long random string, same value on Pages and on the Worker) also turns on the "files uploaded" note
+to developer@. Without it uploads still land in the queue.
+
+Daily set-up run for PDF/Word/photo uploads:
+
+```
+node tools/castpack.mjs queue                                   # what is waiting
+node tools/castpack.mjs download --show <id> --out ~/somewhere  # never inside the repo
+node tools/castpack.mjs publish  --show <id> --script built.breakaleg
+node tools/castpack.mjs assign   --code 7Q4M-XN98 --email director@school.org   # older shows into My shows
+```

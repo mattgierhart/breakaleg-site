@@ -2,6 +2,7 @@
   "version": 1,
   "include": [
     "/api/*",
+    "/auth/*",
     "/show",
     "/show/*",
     "/.well-known/*",

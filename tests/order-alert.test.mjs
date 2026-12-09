@@ -83,3 +83,52 @@ test('worker: bad signature 400, other events ignored, GET 404, email failure 50
   env.EMAIL.send = async () => { throw new Error('E_RECIPIENT_NOT_ALLOWED'); };
   assert.equal((await worker.fetch(await signedRequest(ev), env)).status, 500);
 });
+
+// ---------- director portal (BR-037) ----------
+import { FakeKV } from './helpers/fake-kv.mjs';
+import { upsertDirector, listShowsFor } from '../functions/_lib/director/store.js';
+import { fulfil, uploadEmail } from '../workers/order-alert/src/index.js';
+
+test('worker with SHOWS: an order creates the show once (Stripe retries are safe) and the email names the code', async () => {
+  const env = { ...fakeEnv(), SHOWS: new FakeKV() };
+  const ev = { type: 'checkout.session.completed', data: { object: session() } };
+  assert.equal((await worker.fetch(await signedRequest(ev), env)).status, 200);
+  assert.equal((await worker.fetch(await signedRequest(ev), env)).status, 200);
+  const shows = [...env.SHOWS.map.keys()].filter((k) => k.startsWith('show:'));
+  assert.equal(shows.length, 1);
+  const show = JSON.parse(env.SHOWS.map.get(shows[0]));
+  assert.equal(show.name, 'The Grinch');
+  assert.equal(show.partner, 'KidStage');
+  assert.equal(show.offBook, 'Jan 10');
+  assert.equal(show.status, 'awaiting_script');
+  assert.equal(show.ownerEmail, 'director@example.com');
+  assert.ok(env.sent[0].text.includes(`Show code: ${show.code.slice(0, 4)}-${show.code.slice(4)}`));
+});
+
+test('fulfil: client_reference_id ties the show to the signed-in director, even with another email', async () => {
+  const kv = new FakeKV();
+  const d = await upsertDirector(kv, { provider: 'apple', sub: 's', email: 'x@privaterelay.appleid.com', emailVerified: true });
+  await fulfil(kv, session({ client_reference_id: `d_${d.id}` }));
+  assert.equal((await listShowsFor(kv, d)).length, 1);
+  const stranger = await fulfil(kv, session({ id: 'cs_live_other', client_reference_id: 'd_0000000000000000' }));
+  assert.equal(stranger.owner, null);
+});
+
+test('internal routes: need the key; upload note goes to developer@; sign-in mail off until SIGNIN_EMAIL exists', async () => {
+  const env = { ...fakeEnv(), INTERNAL_KEY: 'k'.repeat(32) };
+  const post = (path, body, key = env.INTERNAL_KEY) => worker.fetch(new Request(`https://mailer${path}`, { method: 'POST', headers: { 'X-Internal-Key': key }, body: JSON.stringify(body) }), env);
+  assert.equal((await post('/internal/upload', {}, 'wrong')).status, 403);
+  const up = { showId: 'abc', name: 'Annie\nJr', code: '7Q4MXN98', director: 'd@example.com', files: [{ name: 'a.pdf', kind: 'pdf', size: 2048 }] };
+  assert.equal((await post('/internal/upload', up)).status, 200);
+  assert.equal(env.sent[0].to, TO);
+  assert.equal(env.sent[0].subject, 'Script upload to set up: Annie Jr (1 file)');
+  assert.ok(uploadEmail(up).text.includes('- a.pdf (pdf, 2 KB)'));
+  const link = 'https://break-a-leg.app/auth/email/verify?t=abc_DEF-123';
+  assert.equal((await post('/internal/signin', { to: 'dana@example.com', link })).status, 503);
+  const out = [];
+  env.SIGNIN_EMAIL = { send: async (m) => { out.push(m); } };
+  assert.equal((await post('/internal/signin', { to: 'dana@example.com', link: 'https://evil.example/x' })).status, 400);
+  assert.equal((await post('/internal/signin', { to: 'dana@example.com', link })).status, 200);
+  assert.equal(out[0].to, 'dana@example.com');
+  assert.ok(out[0].text.includes(link));
+});

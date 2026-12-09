@@ -9,3 +9,7 @@
 
 /cast-pack/thanks/*
   X-Robots-Tag: noindex, nofollow
+
+/director/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache
