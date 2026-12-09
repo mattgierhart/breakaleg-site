@@ -133,6 +133,7 @@ test('Cast Pack thanks page: shows the Stripe order number, does not re-ask chec
   const cast = await read('cast-pack/index.html');
   assert.match(cast, /director code/i);
   assert.match(cast, /purchase order/i);
+  assert.match(cast, /All sales are final/, 'no-refund policy shown before checkout (Matt 2026-12-09)');
   const privacy = await read('privacy/index.html');
   assert.match(privacy, /off-book date/);
 });
