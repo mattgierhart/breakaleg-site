@@ -106,7 +106,7 @@ Sign-in providers appear only when their secrets are set (Pages > Settings > Var
 
 | Provider | Secrets | Console setup |
 | --- | --- | --- |
-| Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Cloud > APIs & Services > Credentials > OAuth client (Web). Redirect URI `https://break-a-leg.app/auth/google/callback`. Consent screen: External, scopes openid, email, profile; publish it. |
+| Google | `GOOGLE_CLIENT_ID` (in wrangler.toml [vars]), `GOOGLE_CLIENT_SECRET` (secret) | Google Cloud > APIs & Services > Credentials > OAuth client (Web). Redirect URI `https://break-a-leg.app/auth/google/callback`. Consent screen: External, scopes openid, email, profile; publish it. |
 | Apple | `APPLE_CLIENT_ID` (Services ID), `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` (.p8 text) | Apple Developer > Identifiers > Services ID with Sign in with Apple, domain `break-a-leg.app`, return URL `https://break-a-leg.app/auth/apple/callback`; Keys > a Sign in with Apple key. |
 | Email link | `INTERNAL_KEY` (also on the Worker), `EMAIL_SIGNIN=on` | Needs Cloudflare Email Service (Workers Paid) and the `SIGNIN_EMAIL` binding on the Worker. Off by default. |
 
