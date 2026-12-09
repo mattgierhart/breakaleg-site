@@ -38,7 +38,8 @@
       <p class="order-ref" id="order-ref" hidden>Your order number: <b id="order-num"></b>. Paid orders also get a receipt from Stripe by email. Orders with a director code get no receipt, so keep this number.</p>
       <p class="order-ref" id="no-order" hidden>Haven't ordered yet? <a href="../">Order your Cast Pack</a> first, then come back to these steps.</p>
       <ol class="next-steps">
-        <li><span class="num">1</span><div><b>Email us your script</b><span>Send the script to <a id="script-mail" href="mailto:developer@gearheartai.org?subject=Script%20for%20our%20Cast%20Pack&amp;body=Closing%20date%3A%0AParts%20shared%20by%20two%20actors%20(and%20which%20scenes)%3A%0A">developer@gearheartai.org</a>. A PDF, photos or a .breakaleg file all work. We already have your show name, group name and off-book date from checkout. Just add your closing date and any parts two actors share in different scenes.</span></div></li>
+        <li id="step-upload" hidden><span class="num">1</span><div><b>Upload your script</b><span>Go to <a class="btn btn-primary" href="../../director/" style="display:inline-flex;height:40px;margin:6px 0">My shows</a> and sign in with the email you used at checkout. Your new show is waiting there. Upload a PDF or Word file (best), photos of the pages, or a .breakaleg file. Prefer email? That works too: see below.</span></div></li>
+        <li id="step-email"><span class="num">1</span><div><b>Email us your script</b><span>Send the script to <a id="script-mail" href="mailto:developer@gearheartai.org?subject=Script%20for%20our%20Cast%20Pack&amp;body=Closing%20date%3A%0AParts%20shared%20by%20two%20actors%20(and%20which%20scenes)%3A%0A">developer@gearheartai.org</a>. A PDF, photos or a .breakaleg file all work. We already have your show name, group name and off-book date from checkout. Just add your closing date and any parts two actors share in different scenes.</span></div></li>
         <li><span class="num">2</span><div><b>We set it up</b><span>Usually within one working day of getting your script. We email you a family note to forward, a printable handout with a QR code, and the list of parts as the app shows them.</span></div></li>
         <li><span class="num">3</span><div><b>You check it on your iPad</b><span>See exactly what your cast will see before any family does. Check the part names match your cast list.</span></div></li>
         <li><span class="num">4</span><div><b>You forward one link</b><span>Send it to the cast. Families tap it and the script is on their shelf. Questions from families? The <a href="../help/">help page</a> has the answers.</span></div></li>
@@ -65,6 +66,14 @@
     if (m) sessionStorage.setItem(KEY, m[1]);
     id = m ? m[1] : sessionStorage.getItem(KEY); /* a refresh keeps the order number */
   } catch (e) { id = m ? m[1] : null; }
+  /* The director portal (BR-037) takes uploads once a sign-in method is switched on. */
+  fetch('/auth/providers').then(function (r) { return r.ok ? r.json() : {}; }).then(function (p) {
+    if (!(p.google || p.apple || p.email)) return;
+    document.getElementById('step-upload').hidden = false;
+    var e = document.getElementById('step-email');
+    e.querySelector('.num').textContent = 'or';
+    e.querySelector('b').textContent = 'Or email us your script';
+  }).catch(function () {});
   if (!id || !re.test(id)) { document.getElementById('no-order').hidden = false; return; }
   var short = id.slice(-8).toUpperCase();
   document.getElementById('order-num').textContent = short;

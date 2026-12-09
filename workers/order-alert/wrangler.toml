@@ -11,3 +11,14 @@ workers_dev = true
 [[send_email]]
 name = "EMAIL"
 destination_address = "developer@gearheartai.org"
+
+# Director portal (BR-037): orders create the director's show in the same KV namespace the site uses.
+[[kv_namespaces]]
+binding = "SHOWS"
+id = "99d8bb28e195423bad00b7e4ce3864d4"
+
+# Secret (once, same value as the Pages secret): npx wrangler secret put INTERNAL_KEY
+# Email sign-in links need a send_email binding that can reach any address (Cloudflare Email Service, Workers Paid).
+# When that is set up, add:
+# [[send_email]]
+# name = "SIGNIN_EMAIL"

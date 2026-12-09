@@ -213,3 +213,44 @@ test('mint --bulk-out writes a wrangler bulk file and stores nothing else', asyn
   assert.ok(rows.every((x) => typeof x.value === 'string'));
   assert.match(lines.join('\n'), /Wrote 4 keys/);
 });
+
+// ---------- director portal set-up queue (BR-037) ----------
+import { queue, download, publish, assign } from '../tools/castpack.mjs';
+import { createShow, upsertDirector, listShowsFor } from '../functions/_lib/director/store.js';
+import { queueUploads } from '../functions/_lib/director/shows.js';
+
+const portalScript = (lineageID = 'lin-1') => JSON.stringify({
+  format: 'breakaleg-script', formatVersion: 1, lineageID, title: 'Annie Jr',
+  history: { asPrinted: { id: lineageID, title: 'Annie Jr', scenes: [{}, {}], characters: [{}] }, edits: [], versions: [] },
+});
+
+test('queue, download, publish: uploads in, files out, show live, queue empty', async () => {
+  const store = new MemoryStore();
+  let show = await createShow(store, { name: 'Annie Jr', ownerEmail: 'dana@example.com' });
+  const pdf = new TextEncoder().encode('%PDF-1.7 pages').buffer;
+  ({ show } = await queueUploads(store, show, [{ name: '../Annie script.pdf', type: 'application/pdf', bytes: pdf }]));
+  const q = await queue(store);
+  assert.deepEqual(q.map((x) => x.id), [show.id]);
+  const written = [];
+  const d = await download(store, { show: show.id, out: '/tmp/x' }, { write: async (f, b) => written.push([f, Buffer.from(b).toString()]) });
+  assert.equal(d.saved.length, 1);
+  assert.equal(written[0][1], '%PDF-1.7 pages');
+  assert.equal(written[0][0], '/tmp/x/01-_Annie script.pdf');
+  const r = await publish(store, { show: show.id, scriptText: portalScript() });
+  assert.equal(r.show.status, 'live');
+  assert.equal(r.show.version, 1);
+  assert.deepEqual(await queue(store), []);
+  assert.equal(await store.get(`upload:${show.id}:1`), null);
+  const res = await handleShowApi(new Request(`https://break-a-leg.app/api/show/${show.code}`), show.code, { SHOWS: store });
+  assert.equal(res.status, 200);
+  await assert.rejects(publish(store, { show: show.id, scriptText: portalScript('lin-2') }), { code: 'new_draft' });
+  assert.equal((await publish(store, { show: show.id, scriptText: portalScript('lin-2'), newDraft: true })).show.version, 2);
+});
+
+test('assign: a show made with mint shows up in the director\'s My shows', async () => {
+  const store = new MemoryStore();
+  const m = await mint(store, { name: 'The Grinch', scriptText: JSON.stringify(SCRIPT) });
+  await assign(store, { code: m.display, email: 'Matt@Example.com' });
+  const d = await upsertDirector(store, { provider: 'google', sub: 'g', email: 'matt@example.com', emailVerified: true });
+  assert.deepEqual((await listShowsFor(store, d)).map((x) => x.name), ['The Grinch']);
+});

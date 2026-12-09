@@ -54,8 +54,10 @@ export async function lookupShow(kv, rawCode, opts = {}) {
     show = JSON.parse(showText);
     if (show.revoked) return json(404, errorBody('not_found'));
     if (hasEnded(show, now)) return json(410, errorBody('ended'));
+    // v1.1: a director-owned show exists before its script is set up; until then the code is not live yet.
+    if (show.status && show.status !== 'live') return json(404, errorBody('not_found'));
     scriptText = await kv.get(`script:${showId}`);
-    if (!scriptText) return json(500, errorBody('unavailable'));
+    if (!scriptText) return json(404, errorBody('not_found'));
 
     const counting = bumpCount(kv, showId);
     if (opts.waitUntil) opts.waitUntil(counting);

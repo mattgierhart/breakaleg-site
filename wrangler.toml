@@ -11,3 +11,15 @@ compatibility_date = "2024-09-23"
 [[kv_namespaces]]
 binding = "SHOWS"
 id = "99d8bb28e195423bad00b7e4ce3864d4"
+
+# Director portal (BR-037): the order Worker sends the "files uploaded" note to developer@ and, once Email Service
+# is set up, sign-in links. Calls carry the secret INTERNAL_KEY (Pages secret + Worker secret, same value).
+[[services]]
+binding = "MAILER"
+service = "breakaleg-order-alert"
+
+# Director sign-in with Google (BR-037). The client ID is public; GOOGLE_CLIENT_SECRET is a Pages secret set in the
+# dashboard (Settings > Variables and Secrets). OAuth client "break-a-leg.app director sign-in", Google Cloud project
+# break-a-leg-web, redirect https://break-a-leg.app/auth/google/callback.
+[vars]
+GOOGLE_CLIENT_ID = "695074704414-ntj3akkkis5k2bohfpsuhsnqggfl5u2p.apps.googleusercontent.com"

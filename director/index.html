@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>My shows · Break a Leg for directors</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/director.css">
+<meta name="theme-color" content="#1b0507">
+<!-- @implements BR-037, FEA-061, SCR-015..SCR-019: the director portal. Data: /api/director/*, sign-in: /auth/*. -->
+</head>
+<body class="dp">
+<a class="skip" href="#main">Skip to content</a>
+<header class="dp-top">
+  <div class="wrap">
+    <a class="brand" href="../"><img src="../assets/img/icon-64.png" alt="" width="32" height="32">Break a Leg <span class="dp-tag">Directors</span></a>
+    <nav class="dp-nav" aria-label="Directors">
+      <a href="#/" data-signed-in hidden>My shows</a>
+      <a href="../cast-pack/help/">Help</a>
+      <span class="dp-who" data-signed-in hidden></span>
+      <form method="post" action="/auth/logout" data-signed-in hidden><button class="dp-link" type="submit">Sign out</button></form>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="dp-main wrap" aria-live="polite">
+  <p class="dp-loading">Loading…</p>
+</main>
+
+<div class="dp-print" id="handout" aria-hidden="true"></div>
+
+<footer class="dp-foot">
+  <div class="wrap">
+    <span>© 2026 Gearheart. Break a Leg is an iPad app.</span>
+    <nav aria-label="Footer"><a href="../cast-pack/">Cast Pack</a><a href="../support/">Support</a><a href="../privacy/">Privacy Policy</a></nav>
+  </div>
+</footer>
+
+<noscript><p class="wrap">The director pages need JavaScript turned on.</p></noscript>
+<script src="../assets/vendor/qrcode.js" defer></script>
+<script src="../assets/director.js" defer></script>
+</body>
+</html>
