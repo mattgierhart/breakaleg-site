@@ -2,10 +2,10 @@ name: Unit tests
 
 on:
   pull_request:
-    paths: ['functions/**', 'tools/**', 'tests/**', 'package.json', 'package-lock.json']
+    paths: ['functions/**', 'workers/**', 'tools/**', 'tests/**', 'package.json', 'package-lock.json']
   push:
     branches: [main]
-    paths: ['functions/**', 'tools/**', 'tests/**', 'package.json', 'package-lock.json']
+    paths: ['functions/**', 'workers/**', 'tools/**', 'tests/**', 'package.json', 'package-lock.json']
 
 permissions:
   contents: read

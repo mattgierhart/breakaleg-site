@@ -7,6 +7,7 @@
     "/.well-known/*",
     "/tools/*",
     "/tests/*",
+    "/workers/*",
     "/scripts/*",
     "/functions/*",
     "/.github/*",

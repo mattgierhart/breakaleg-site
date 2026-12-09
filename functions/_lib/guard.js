@@ -3,7 +3,7 @@
 // _routes.json sends only these paths (plus /api, /show, /.well-known) through the Functions.
 
 export const BLOCKED_PREFIXES = [
-  '/tools', '/tests', '/scripts', '/functions', '/.github', '/node_modules', '/.wrangler',
+  '/tools', '/tests', '/workers', '/scripts', '/functions', '/.github', '/node_modules', '/.wrangler',
 ];
 export const BLOCKED_FILES = [
   '/package.json', '/package-lock.json', '/wrangler.toml', '/wrangler.jsonc', '/.gitignore',

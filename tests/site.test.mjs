@@ -81,7 +81,7 @@ test('link page: no lookup, headers, noindex, nothing injected', async () => {
 
 test('route guard blocks repo plumbing and nothing else', () => {
   for (const p of ['/tools/castpack.mjs', '/tests/fixtures/code-vectors.json', '/functions/_lib/code.js', '/package.json',
-    '/package-lock.json', '/wrangler.toml', '/node_modules/wrangler/package.json', '/.github/workflows/test.yml', '/TOOLS/x', '/tools']) {
+    '/package-lock.json', '/wrangler.toml', '/node_modules/wrangler/package.json', '/.github/workflows/test.yml', '/TOOLS/x', '/tools', '/workers/order-alert/wrangler.toml']) {
     assert.equal(isBlockedPath(p), true, p);
   }
   for (const p of ['/', '/privacy/', '/support/', '/cast-pack/', '/cast-pack/thanks/', '/assets/landing.css', '/show/7Q4MXN98',
@@ -92,7 +92,7 @@ test('route guard blocks repo plumbing and nothing else', () => {
 
 test('_routes.json sends the guarded paths through the Functions', async () => {
   const { include } = JSON.parse(await read('_routes.json'));
-  for (const p of ['/api/*', '/show', '/show/*', '/.well-known/*', '/tools/*', '/tests/*', '/functions/*', '/package.json', '/package-lock.json']) {
+  for (const p of ['/api/*', '/show', '/show/*', '/.well-known/*', '/tools/*', '/tests/*', '/workers/*', '/functions/*', '/package.json', '/package-lock.json']) {
     assert.ok(include.includes(p), p);
   }
 });
