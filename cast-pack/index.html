@@ -89,7 +89,7 @@
    Paste the Stripe Payment Link for the Cast Pack ($19.00 USD) between the quotes, e.g. "https://buy.stripe.com/xxxxxxxx".
    While it is empty, the order button opens an email instead. In Stripe, set the Payment Link's "After payment" page
    to https://break-a-leg.app/cast-pack/thanks/ . No Stripe script runs on this page: the button is a plain link. */
-var CHECKOUT_URL = "";
+var CHECKOUT_URL = "https://buy.stripe.com/6oU9AUcf5aFjavO4TWgQE00";
 /* ===== end ===== */
 (function () {
   if (!/^https:\/\/buy\.stripe\.com\//.test(CHECKOUT_URL)) return;
