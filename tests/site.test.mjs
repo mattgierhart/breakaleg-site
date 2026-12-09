@@ -97,13 +97,15 @@ test('_routes.json sends the guarded paths through the Functions', async () => {
   }
 });
 
-test('Cast Pack order page: price, rights line, one primary button, email fallback, no Stripe script', async () => {
+test('Cast Pack order page: price, rights line, one primary button, live Payment Link, email fallback, no Stripe script', async () => {
   const html = await read('cast-pack/index.html');
   assert.match(html, /\$19<\/b> a show/);
   assert.match(html, /Any cast size/);
   assert.match(html, /Cast Packs are for scripts you have the right to share with your cast as digital copies\./);
   assert.match(html, /href="mailto:developer@gearheartai\.org\?subject=Cast%20Pack%20for%20our%20show&amp;body=/);
-  assert.match(html, /var CHECKOUT_URL = "";/);
+  // Live Stripe Payment Link (BR-035); a sandbox link (buy.stripe.com/test_...) must never ship.
+  assert.match(html, /var CHECKOUT_URL = "https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+";/);
+  assert.ok(!/buy\.stripe\.com\/test_/.test(html), 'no sandbox Payment Link');
   assert.equal((html.match(/class="btn btn-primary"/g) || []).length, 1);
   assert.ok(!/<script[^>]+src=/i.test(html), 'no external or third-party scripts');
   assert.ok(!/js\.stripe\.com/.test(html));
