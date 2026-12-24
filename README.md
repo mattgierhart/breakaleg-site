@@ -21,6 +21,8 @@ Plain static HTML, no build step, plus a few Cloudflare Pages Functions for show
 | `functions/.well-known/apple-app-site-association.js` | `/.well-known/apple-app-site-association` | Universal links for `/show/*`, `application/json`. Cloudflare only. |
 | `director/index.html` + `assets/director.{js,css}` | `/director/` | Director portal (BR-037): sign in, My shows, show page (code, link, downloads, end date), upload, invite. `noindex`. |
 | `functions/auth/[[path]].js`, `functions/api/director/[[path]].js` | `/auth/*`, `/api/director/*` | Director sign-in (Google, Apple, email link) and the portal's JSON API. Logic in `functions/_lib/director/`. Cloudflare only. |
+| `line-learning-app/index.html` | `/line-learning-app/` | Search page for "line learning app". Search pages are listed in `tools/seo/pages.json` and checked on every pull request by `tools/seo-check.mjs` (one search per page, a `data-app-only` section, sitemap entry). |
+| `robots.txt`, `sitemap.xml` | `/robots.txt`, `/sitemap.xml` | Crawl rules and the URL list for search engines. Add each new public page to the sitemap. |
 | `support/index.html` | `/support/` | App Store Connect Support URL (required) |
 | `privacy/index.html` | `/privacy/` | App Store Connect Privacy Policy URL (required) |
 | `404.html` | any missing path | Not-found page |

@@ -1,0 +1,16 @@
+{
+  "site": "https://break-a-leg.app",
+  "repoRoot": "../..",
+  "root": ".",
+  "urlStyle": "dir-index",
+  "manifest": "pages.json",
+  "sitemap": "sitemap.xml",
+  "contentDirs": [],
+  "maxPages": 10,
+  "minWords": 450,
+  "appOnlyMinWords": 60,
+  "requireSources": false,
+  "similarityMax": 0.2,
+  "appOnlySimilarityMax": 0.5,
+  "bannedPhrases": ["subscription required", "requires an account", "create an account", "AI-powered", "iPhone app", "Android", "guaranteed"]
+}
