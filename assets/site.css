@@ -78,6 +78,9 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.015em;margin:
 .doc .meta{color:var(--sec);margin:0 0 28px}
 .doc .callout{background:var(--bg-soft);border-radius:20px;padding:18px 20px;margin:0 0 28px}
 .doc .callout strong{color:var(--orange-ink)}
+.doc .callout h2{margin-top:0}
+.doc .callout .btn-dark{background:var(--text);color:var(--bg)}
+.doc .callout p:last-child{margin-bottom:0}
 .faq details{border-bottom:.5px solid var(--line);padding:14px 0}
 .faq summary{font-weight:600;cursor:pointer}
 .faq details p{margin:10px 0 0;color:var(--sec)}
