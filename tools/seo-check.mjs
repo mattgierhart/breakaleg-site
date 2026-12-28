@@ -50,6 +50,7 @@ export function fileForPath(cfg, urlPath) {
 async function walk(dir) {
   let out = [];
   for (const e of await readdir(dir, { withFileTypes: true }).catch(() => [])) {
+    if (e.name.startsWith('.') || e.name === 'node_modules') continue;
     const p = join(dir, e.name);
     if (e.isDirectory()) out = out.concat(await walk(p)); else if (e.name.endsWith('.html')) out.push(p);
   }

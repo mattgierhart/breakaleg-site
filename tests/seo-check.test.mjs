@@ -48,3 +48,12 @@ test('a page without JSON-LD fails', async () => {
   });
   assert.ok(r.errors.some((e) => e.includes('no JSON-LD')), r.errors.join('\n'));
 });
+
+test('a page left out of the manifest fails, wherever it is', async () => {
+  const r = await fixture(async (dir) => {
+    await writeFile(join(dir, 'line-learning-app/duplicate.html'), await page());
+    await mkdir(join(dir, 'learn-lines'));
+    await writeFile(join(dir, 'learn-lines/index.html'), await page());
+  });
+  assert.equal(r.errors.filter((e) => e.includes('not in the manifest')).length, 2, r.errors.join('\n'));
+});
