@@ -1,0 +1,6 @@
+{
+  "note": "One page per search. Volumes: DataForSEO, US, Dec 24 2026. Lives under tools/ so the site never serves it (functions/_lib/guard.js).",
+  "pages": [
+    { "path": "/line-learning-app/", "query": "line learning app", "volume_us": 320, "kind": "app", "added": "2026-12-24" }
+  ]
+}

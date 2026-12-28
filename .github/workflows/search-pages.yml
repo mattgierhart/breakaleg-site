@@ -1,0 +1,24 @@
+name: Search page check
+
+on:
+  pull_request:
+    paths: ['**.html', 'sitemap.xml', 'tools/seo-check.mjs', 'tools/seo/**', 'tests/seo-check.test.mjs', '.github/workflows/search-pages.yml']
+  push:
+    branches: [main]
+    paths: ['**.html', 'sitemap.xml', 'tools/seo-check.mjs', 'tools/seo/**']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # No install needed: the check and its test use only Node built-ins.
+      - run: node --test tests/seo-check.test.mjs
+      - run: node tools/seo-check.mjs --config tools/seo/config.json
