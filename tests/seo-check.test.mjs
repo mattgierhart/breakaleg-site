@@ -40,3 +40,11 @@ test('a page without an app-only section fails', async () => {
   });
   assert.ok(r.errors.some((e) => e.includes('no <section data-app-only>')), r.errors.join('\n'));
 });
+
+test('a page without JSON-LD fails', async () => {
+  const r = await fixture(async (dir) => {
+    const html = (await page()).replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '');
+    await writeFile(join(dir, 'line-learning-app/index.html'), html);
+  });
+  assert.ok(r.errors.some((e) => e.includes('no JSON-LD')), r.errors.join('\n'));
+});

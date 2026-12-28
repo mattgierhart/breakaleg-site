@@ -112,7 +112,9 @@ export async function check(configPath) {
     const h1s = html.match(/<h1[\s>]/gi) || [];
     if (h1s.length !== 1) fail(p.path, `has ${h1s.length} <h1> elements (want 1)`);
     if (!sitemap.includes(`<loc>${url}</loc>`)) fail(p.path, 'is not in the sitemap');
-    for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)) {
+    const jsonLd = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)];
+    if (!jsonLd.length) fail(p.path, 'has no JSON-LD block');
+    for (const m of jsonLd) {
       try { JSON.parse(m[1]); } catch (e) { fail(p.path, `JSON-LD does not parse: ${e.message}`); }
     }
 
