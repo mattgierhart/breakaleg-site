@@ -164,3 +164,13 @@ test('show code help page: both sections, the questions families bring to a dire
   const cast = await read('cast-pack/index.html');
   assert.ok(!/brings it to everyone/.test(cast), 'no promise that changes arrive by themselves');
 });
+
+test('Instagram: plain links on public pages, no embeds, and not on the show page kids open', async () => {
+  const link = 'href="https://www.instagram.com/breakaleg93/"';
+  for (const p of ['index.html', '404.html', 'support/index.html', 'privacy/index.html', 'cast-pack/index.html', 'cast-pack/help/index.html', 'cast-pack/thanks/index.html']) {
+    const html = await read(p);
+    assert.ok(html.slice(html.indexOf('<footer')).includes(link), p);
+    assert.ok(!/(?:src|srcset)="[^"]*instagram|instagram\.com\/embed/i.test(html), p);
+  }
+  assert.ok(!/instagram/i.test(renderShowPage('7Q4MXN98')));
+});
