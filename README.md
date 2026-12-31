@@ -32,6 +32,8 @@ Rules:
 - The privacy text must match App Privacy ("Data Not Collected") and `App/Resources/PrivacyInfo.xcprivacy`.
   The app repo keeps copies in `appstore/privacy-policy.md` and `appstore/support.md`; change both together.
 - App Store buttons link to `https://apps.apple.com/app/id6834977811`; the `apple-itunes-app` meta tag shows Safari's smart banner.
+- Instagram (https://www.instagram.com/breakaleg93/) is a plain link in the landing page finale and the page footers. No embeds or widgets, so the site still
+  loads nothing from Instagram. It is left off `/show/<CODE>` (kids open those links) and the director portal on purpose.
 - Images in `assets/img/`: `01-` to `06-` and `dev-*.webp` are downsized App Store screenshots (1.0 UI); `icon-*`,
   `favicon-32.png` and `apple-touch-icon.png` come from icon D; `lighthouse-m/-d.webp` (stage hero),
   `lighthouse-loop-m/-d.mp4` (ambient loop, added by JS only without reduced motion or save-data),
